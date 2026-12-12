@@ -5,7 +5,7 @@ name: Monthly data refresh
 on:
   schedule:
     - cron: '7 7 12 * *'   # 12th of each month, 07:07 UTC = 3:07am New York (2:07 in winter), before the 3:56am review
-    - cron: '7 7 15,19 * *'   # retries, in case DDOT posts the month late
+    - cron: '7 7 15,19,22 * *'   # retries: DDOT's data runs ~2.5 weeks behind, so the month usually lands on the 15th or 19th
   workflow_dispatch:
 permissions:
   contents: write
