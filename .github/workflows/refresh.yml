@@ -1,6 +1,9 @@
 # Monthly refresh: re-download DDOT and DC GIS data, rebuild docs/index.html, commit.
 # build.py refuses to publish implausible data (too few cameras, stale fines, broken street matching),
 # so a bad month fails the job and the site keeps its last good version.
+# Downloads are checked against the server's own row count. Camera data that comes back short fails the job before
+# anything is written; a basemap layer that comes back short keeps its last good copy, the refresh is published, and
+# the last step fails the run so the owner is emailed. See MAINTENANCE_LOG.md.
 name: Monthly data refresh
 on:
   schedule:
@@ -13,7 +16,7 @@ concurrency: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +24,10 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Self-test (offline, fake DC GIS server)
+        run: python build/test_pipeline.py
       - name: Fetch data
+        id: fetch
         run: |
           python build/fetch_cameras.py
           python build/fetch_basemap.py
@@ -37,3 +43,10 @@ jobs:
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Monthly data refresh $(date -u +%Y-%m-%d)"
           git push
+      - name: Alert if a basemap layer was kept from its last good copy
+        if: steps.fetch.outputs.kept_layers != ''
+        env:
+          KEPT: ${{ steps.fetch.outputs.kept_layers }}
+        run: |
+          echo "::error::DC GIS returned an empty, short or failed answer for: $KEPT. The refresh above was published with the last good copy of those layers. Check the layers on maps2.dcgis.dc.gov; see MAINTENANCE_LOG.md."
+          exit 1

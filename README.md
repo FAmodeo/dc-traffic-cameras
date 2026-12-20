@@ -5,7 +5,8 @@ the stretch of road it watches and in which direction, its posted limit, and how
 12 months. Not affiliated with DDOT or the DC government.
 
 The page is a single static file, `docs/index.html`, served by GitHub Pages. A GitHub Action rebuilds it on the 12th of
-every month from the latest public data.
+every month from the latest public data, with retries on the 15th, 19th and 22nd. Downloads are checked against the
+server's row count and the last good copy before anything is saved; incidents and fixes are in `MAINTENANCE_LOG.md`.
 
 ## Data
 
@@ -34,6 +35,7 @@ bus-mounted bus-lane and school-bus cameras, which have no published fixed locat
 
 ```
 pip install -r requirements.txt
+python build/test_pipeline.py  # offline tests of the fetch guards and the ward email
 python build/fetch_cameras.py && python build/fetch_basemap.py
 python build/build.py          # writes docs/index.html; refuses implausible data
 python build/check_accuracy.py # writes accuracy_check.csv
