@@ -271,7 +271,9 @@ basemap = dict(boundary=boundary, water=water, parks=parks, fwy=''.join(roads['f
 problems = []
 if len(recs) < 200: problems.append(f'only {len(recs)} cameras')
 if (fetched - last_record.date()).days > 80: problems.append(f'ticket data stale: last record {last_record.date()}')
-if sum(1 for c in recs if c['st']) < 0.85 * len(recs): problems.append('fewer than 85% of cameras matched to a street')
+if sum(1 for c in recs if c['st']) < 0.85 * len(recs):
+    problems.append(f"fewer than 85% of cameras matched to a street ({sum(1 for c in recs if c['st'])} of {len(recs)}; "
+                    f"street layer has {len(snapper.geoms)} segments)")
 if not 1e6 < total < 1e7: problems.append(f'implausible 12-month fines: {total:,.0f}')
 if problems: sys.exit('build refused: ' + '; '.join(problems))
 OUT.parent.mkdir(exist_ok=True)

@@ -36,7 +36,9 @@ def build(recs, cor, months, fetched, site, docs, data, slugof):
     if state['month'] != cur:   # new data month: the snapshot and credits of the issue just sent become the baseline
         state = dict(month=cur, rolled=fetched.isoformat(), cams=snap,
                      prev=dict(month=state['month'], rolled=state['rolled'], cams=state['cams']))
-    state['cams'] = snap
+    # state['cams'] stays as taken when this data month arrived (the issue subscribers received). Re-running the build in
+    # the same month must not overwrite it: camera changes made after the issue went out would then join next month's
+    # baseline and never be reported (Nov 2026: 3 new, 7 removed, 1 status change between 15 Nov and 16 Dec were lost).
     state.pop('credited', None)
     path.write_text(json.dumps(state, separators=(',', ':')) + '\n')
     prev = state['prev']
