@@ -1,6 +1,6 @@
 # Offline tests for the refresh pipeline: a fake DC GIS server stands in for maps2.dcgis.dc.gov.
 # Run: python build/test_pipeline.py   (exit code 1 if any test fails). The workflow runs it before fetching.
-# Each test guards a failure seen in production; see MAINTENANCE_LOG.md.
+# Each test guards a failure seen in production.
 import io, json, os, sys, time, shutil, tempfile, traceback, pathlib, datetime as dt, urllib.parse, urllib.request
 from contextlib import redirect_stdout
 import pandas as pd

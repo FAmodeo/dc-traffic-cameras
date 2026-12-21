@@ -6,7 +6,7 @@ the stretch of road it watches and in which direction, its posted limit, and how
 
 The page is a single static file, `docs/index.html`, served by GitHub Pages. A GitHub Action rebuilds it on the 12th of
 every month from the latest public data, with retries on the 15th, 19th and 22nd. Downloads are checked against the
-server's row count and the last good copy before anything is saved; incidents and fixes are in `MAINTENANCE_LOG.md`.
+server's row count and the last good copy before anything is saved.
 
 ## Data
 

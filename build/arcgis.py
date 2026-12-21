@@ -1,5 +1,6 @@
 # Download every feature of a DC GIS (ArcGIS REST) layer query, checked against the server's own count.
-# Used by fetch_cameras.py and fetch_basemap.py. See MAINTENANCE_LOG.md (2026-12-19) for why the count check exists.
+# Used by fetch_cameras.py and fetch_basemap.py. The count check exists because on 19 Dec 2026 the server answered a
+# 13,833-row layer with 0 rows and no error.
 import json, time, urllib.request, urllib.parse
 
 PAGE = 1000   # rows asked per request; the server may send fewer (its maxRecordCount), paging carries on regardless
