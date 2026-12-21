@@ -3,7 +3,7 @@
 # so a bad month fails the job and the site keeps its last good version.
 # Downloads are checked against the server's own row count. Camera data that comes back short fails the job before
 # anything is written; a basemap layer that comes back short keeps its last good copy, the refresh is published, and
-# the last step fails the run so the owner is emailed. See MAINTENANCE_LOG.md.
+# the last step fails the run so the owner is emailed.
 name: Monthly data refresh
 on:
   schedule:
@@ -48,5 +48,5 @@ jobs:
         env:
           KEPT: ${{ steps.fetch.outputs.kept_layers }}
         run: |
-          echo "::error::DC GIS returned an empty, short or failed answer for: $KEPT. The refresh above was published with the last good copy of those layers. Check the layers on maps2.dcgis.dc.gov; see MAINTENANCE_LOG.md."
+          echo "::error::DC GIS returned an empty, short or failed answer for: $KEPT. The refresh above was published with the last good copy of those layers. Check the layers on maps2.dcgis.dc.gov."
           exit 1
