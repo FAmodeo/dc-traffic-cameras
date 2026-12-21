@@ -190,6 +190,20 @@ def test_letter_reports_status_change_since_the_issue_was_sent():
     assert 'Warning period: 1 block Test St NW' in i['wards']['1']['text']
 
 
+def test_letter_map_supporter_line_only_with_its_link():
+    # the $0.99-a-month line must stay out of the email until site.json has its Stripe link, and must quote true numbers
+    d = pathlib.Path(tempfile.mkdtemp())
+    i, _, _ = issue([cam(1)], MONTHS, '2026-11-15', d)
+    assert 'skip the coffee' not in i['wards']['1']['html'] and 'skip the coffee' not in i['wards']['1']['text']
+    global SITE
+    SITE, base = dict(SITE, map_monthly_url='https://buy.example/099', map_monthly_price='$0.99'), SITE
+    try: i, _, _ = issue([cam(1)], MONTHS, '2026-11-15', d)
+    finally: SITE = base
+    h, t = i['wards']['1']['html'], i['wards']['1']['text']
+    assert 'href="https://buy.example/099"' in h and 'Keep the map free · $0.99/month' in h
+    assert 'A year costs $11.88: one $100 speed-camera ticket would pay for eight.' in t and 'https://buy.example/099' in t
+
+
 if __name__ == '__main__':
     real = urllib.request.urlopen
     tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_')]

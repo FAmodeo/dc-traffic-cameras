@@ -89,6 +89,14 @@ def build(recs, cor, months, fetched, site, docs, data, slugof):
     city_usd = sum(c['m'][-1] * FL[c['t']] for c in real)
     paid = site.get('newsletter_url')   # paid email: the $1.99 supporter line gives way to the subscription
     monthly, manage = (None if paid else site.get('supporter_url')), site.get('supporter_manage')
+    # $0.99-a-month map supporter: shown in the coffee box once site.json has its Stripe link (map_monthly_url). It funds
+    # the free map, so the line is true for every reader, paying email subscribers included.
+    mm, mm_price = site.get('map_monthly_url'), site.get('map_monthly_price', '$0.99')
+    mm_note = ''
+    if mm:
+        year = round(12 * float(mm_price.lstrip('$')), 2); k = int(100 // year)   # years of it one $100 speed-camera ticket pays for
+        words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten'}
+        mm_note = f'A year costs ${year:.2f}' + (f': one $100 speed-camera ticket would pay for {words.get(k, k)}' if k >= 2 else '') + '. Cancel anytime.'
     sp = data / 'supporters.csv'   # monthly supporters who typed a name for the thanks line (first name + initial)
     backers = [l.split(',')[0].strip() for l in sp.read_text().splitlines()[1:] if l.strip()] if sp.exists() else []
 
@@ -155,6 +163,12 @@ def build(recs, cor, months, fetched, site, docs, data, slugof):
             f'<div style="font:600 11px/1 {MONO};letter-spacing:.12em;text-transform:uppercase;color:{RED}">Saved you a ticket?</div>'
             f'<p style="margin:8px 0 12px;font:600 15px/1.45 {SANS};color:{INK}">Please consider buying me a coffee ☕ to keep the map free and accessible to everyone.</p>{pills}'
             + (f'<p style="margin:4px 0 4px;font:400 13px/1.45 {SANS};color:{INK2}">Or <a href="{E(monthly)}" style="color:{RED}">chip in {E(site.get("supporter_label", "monthly"))}</a> to keep these emails coming. Cancel anytime.</p>' if monthly else '')
+            + (f'<div style="margin:8px 0 6px;padding-top:14px;border-top:1px dashed {HAIR}">'
+               f'<p style="margin:0 0 10px;font:400 15px/1.45 {SANS};color:{INK}"><b>or…</b> skip the coffee and keep the map free for everyone '
+               f'for <b style="white-space:nowrap">{E(mm_price)} a month</b>.</p>'
+               f'<a href="{E(mm)}" style="display:inline-block;padding:9px 16px 8px;border-radius:999px;background:{RED};color:#ffffff;'
+               f'font:700 14px/1 {SANS};text-decoration:none">Keep the map free · {E(mm_price)}/month</a>'
+               f'<p style="margin:8px 0 0;font:400 12.5px/1.45 {SANS};color:{MUTED}">{E(mm_note)}</p></div>' if mm else '')
             + (f'<p style="margin:6px 0 4px;font:400 13px/1.45 {SANS};color:{INK2}">Kept going by {E(", ".join(backers))}. Thank you!</p>' if backers else '')
             + '</div>',
             f'<p style="margin:24px 0 0;font:400 14px/1.5 {SANS};color:{INK}">Drive safe,<br>DC Traffic Cameras Map Team<br>'
@@ -163,7 +177,7 @@ def build(recs, cor, months, fetched, site, docs, data, slugof):
         fine = (f'Last data: {last}. DDOT publishes each month\'s ticket counts around the 10th of the next month. Dollar figures use '
                 f'the lowest fine for each camera type. You get this email because you signed up for Ward {w} on the map; to switch wards, '
                 + ('reply with the new ward number' if paid else 'sign up again with the new one') + f'. <a href="{{{{UNSUB}}}}" style="color:{MUTED}">Unsubscribe</a>.'
-                + (f' {"Subscribers" if paid else "Monthly supporters"} can <a href="{E(manage)}" style="color:{MUTED}">{"manage or cancel" if paid else "cancel"} anytime here</a>.' if manage else ''))
+                + (f' {"Subscribers and monthly supporters" if paid and mm else "Subscribers" if paid else "Monthly supporters"} can <a href="{E(manage)}" style="color:{MUTED}">{"manage or cancel" if paid else "cancel"} anytime here</a>.' if manage else ''))
         html = (f'<div style="background:{BG};padding:20px 10px"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid {HAIR};'
                 f'border-radius:10px;padding:20px;font:400 15px/1.5 {SANS};color:{INK}">' + '\n'.join(parts) + '</div>'
                 f'<p style="max-width:560px;margin:14px auto 0;font:400 11.5px/1.5 {SANS};color:{MUTED}">{fine}</p></div>')
@@ -178,12 +192,13 @@ def build(recs, cor, months, fetched, site, docs, data, slugof):
                 'Saved you a ticket? Please consider buying me a coffee ☕ to keep the map free and accessible to everyone:']
         txt += [f'{"Other amount" if a["label"] == "Other" else a["label"]}: {a["url"]}' for a in site.get('tip_amounts', [])]
         if monthly: txt += [f'Or chip in {site.get("supporter_label", "monthly")} to keep these emails coming (cancel anytime): {monthly}']
+        if mm: txt += ['', f'Or… skip the coffee and keep the map free for everyone for {mm_price} a month. {mm_note}', mm]
         if backers: txt += [f'Kept going by {", ".join(backers)}. Thank you!']
         txt += ['', 'Drive safe,', 'DC Traffic Cameras Map Team', site_url, '', '--',
                 f'Last data: {last}. DDOT publishes each month\'s ticket counts around the 10th of the next month. Dollar figures use the lowest '
                 f'fine for each camera type. You signed up for Ward {w} on the map; to switch wards, ' + ('reply with the new ward number' if paid else 'sign up again')
                 + '. To unsubscribe, reply with the word unsubscribe.'
-                + (f' {"Subscribers can manage or cancel" if paid else "Monthly supporters can cancel"} anytime: {manage}' if manage else '')]
+                + (f' {"Subscribers and monthly supporters can manage or cancel" if paid and mm else "Subscribers can manage or cancel" if paid else "Monthly supporters can cancel"} anytime: {manage}' if manage else '')]
         issue['wards'][w] = dict(subject=subject, html=html, text='\n'.join(txt))
     out = docs / 'letter'; out.mkdir(exist_ok=True)
     (out / 'latest.json').write_text(json.dumps(issue, ensure_ascii=False, separators=(',', ':')))
