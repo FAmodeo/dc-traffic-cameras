@@ -51,6 +51,8 @@ under the SIL Open Font License (`docs/fonts/OFL.txt`).
 ## Settings
 
 `site.json` holds the public URL, the repository URL and an optional tip link. Leave `tip_url` empty to hide it.
+`map_monthly_url` is a Stripe link for a $0.99-a-month map supporter (`map_monthly_price`); when set, the ward email's
+coffee box offers it below the one-time amounts. Leave it empty to hide the line.
 
 ## Disclaimer
 
